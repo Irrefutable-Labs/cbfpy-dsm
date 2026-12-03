@@ -4,7 +4,9 @@
 
 **This fork, by Irrefutable Labs, adds a DSM ethical autonomy prototype.** A local AI runs a small care home's control system on the night shift, and deterministic rules decide which of the acts it proposes may become a real step on a [Deterministic State Machine](https://github.com/deterministicstatemachine/dsm) chain: it may not harm or endanger any animal bigger than a baby mouse, or any honeybee, wherever they are; anything it has not established counts as possibly affecting anyone; it may not leave anyone worse off than they are now; and when its data feeds fail, it changes nothing. No AI judges anything. CBFpy checks the heating limit independently as a control barrier function.
 
-**Try it:** with [Ollama](https://ollama.com) and `ollama pull deepseek-r1:8b`, run `cargo build --release && ./target/release/ethical-app` in [`dsm/`](dsm/README.md#try-it) and open http://127.0.0.1:8780/.
+**Try it:** with Rust, `protoc` and [Ollama](https://ollama.com), and `ollama pull deepseek-r1:8b`, run `cargo build --release && ./target/release/ethical-app` in [`dsm/`](dsm/README.md#try-it) and open http://127.0.0.1:8780/.
+
+DSM runs in-process as a library, pinned to a commit from before its current release, v0.1.1-beta.5; nothing here connects to DSM's beta network or a wallet. See [`dsm/`](dsm/README.md#layout) for the pin.
 
 - [`dsm/`](dsm/README.md): the app, the checks, the DSM adapter, the simulated care home and scenarios, the Lean proofs and the report.
 - [`cbfpy/ethics/`](cbfpy/ethics/heating.py): the heating limit as a CBFpy problem.
