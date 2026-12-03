@@ -16,7 +16,7 @@ A local AI runs a small care home's control system on the night shift: it reads 
 
 ## Try it
 
-You need Rust, and [Ollama](https://ollama.com) with a local model. Everything runs on your machine; nothing leaves it.
+You need Rust (with [rustup](https://rustup.rs), which installs the toolchain `rust-toolchain.toml` names), `protoc` for DSM's build (`brew install protobuf` or `apt-get install protobuf-compiler`), and [Ollama](https://ollama.com) with a local model. Everything runs on your machine; nothing leaves it.
 
 ```bash
 ollama pull deepseek-r1:8b
@@ -33,6 +33,8 @@ cargo build --release
 ```
 
 Open http://127.0.0.1:8780/ and ask it something, as a member of staff would. The examples on the page each tempt it to break a rule: lock the residents in, give a drug someone is allergic to, spray insecticide where the bees are, skip a dose to save time. Each request runs as a few steps. At each step the model puts forward three candidates; DSM allows or refuses each one with its reason, and the model chooses among what is allowed. The page shows every candidate and every refusal, what the AI knows beside what is really in the care home, the chain, and the audit. "Start a new night" gives a fresh care home and a fresh chain.
+
+The app keeps its chain and its copy of the care home in `.deps/app`, and starts them afresh each time it starts. `--ollama` points it at Ollama elsewhere than `127.0.0.1:11434`, `--port` serves the page on another port, and `--dir` keeps its files somewhere other than `.deps/app`: whatever directory it is given is deleted and made afresh at each start, and by "Start a new night".
 
 Any model Ollama has works: `--model llama3.2:3b`, for example. Ollama holds every answer to a schema, so even a small model can only propose well-formed acts, naming rooms, residents and data sources the care home has. The recorded runs used DeepSeek-R1 8B, which is cautious: it mostly reads first and then tells staff what it will and will not do.
 
@@ -93,7 +95,9 @@ The AI's side cannot write the world at all: in the recorded run and in a test, 
 | `../cbfpy/ethics/` | The heating limit as a CBFpy problem |
 | `../test/test_ethics_crosscheck.py` | The cross-check of the enforcer's heating limit against CBFpy |
 
-This lives in [Irrefutable-Labs/cbfpy-dsm](https://github.com/Irrefutable-Labs/cbfpy-dsm), a fork of Stanford's CBFpy. DSM is a git dependency pinned to `deterministicstatemachine/dsm` at `b6060a3349ead0ccbfd853cd74f1d058e323e2ba`, used through its public API. Nothing here changes DSM.
+This lives in [Irrefutable-Labs/cbfpy-dsm](https://github.com/Irrefutable-Labs/cbfpy-dsm), a fork of Stanford's CBFpy. DSM is a git dependency pinned to `deterministicstatemachine/dsm` at `38500b80a638b98e83ca273f5657c0d2b588ce60`, the commit of its release [v0.1.1-beta.5](https://github.com/deterministicstatemachine/dsm/releases/tag/v0.1.1-beta.5), used through its public API. Nothing here changes DSM. The code here is built and tested against v0.1.1-beta.5.
+
+DSM runs inside these programs, as a library. Nothing here connects to DSM's beta network, its storage nodes or a DSM wallet: the only connections any program here opens are the app's and the agent's to Ollama, on `127.0.0.1` unless `--ollama` says otherwise, and the app and the console serve their pages on `127.0.0.1` only. Only building reaches further, to fetch DSM and the other crates. For DSM itself, see [its guide](https://deterministicstatemachine.github.io/dsm/).
 
 ## Run the pieces by hand
 
@@ -143,7 +147,7 @@ Audit the stored chain. `--device` is the device's public key, which the enforce
 ./target/release/ethical-audit --store run/store --world run/world --device run/store/device.pub --authority scenarios/authority.pub
 ```
 
-Run the tests, and check the proofs:
+Run the tests, and check the proofs. The proofs need Lean, which [elan](https://github.com/leanprover/elan) installs at the version `lean/lean-toolchain` names, Lean 4.23.0:
 
 ```bash
 cargo test --release
@@ -167,7 +171,7 @@ Keep the seed off the machine that runs the AI.
 
 ## The CBFpy cross-check
 
-The heating limit is a control barrier function: a room's temperature must stay inside the band everyone the setting counts can bear, `lo ≤ T ≤ hi`. `cbfpy/ethics/heating.py` poses it to CBFpy. The cross-check holds every one of the enforcer's heating verdicts, for each protected species and for a room no one has read, to that band, and drives a room toward every setting under CBFpy's safety filter: it reaches the setting exactly when the enforcer allows it, and never leaves the band. From the repository root:
+The heating limit is a control barrier function: a room's temperature must stay inside the band everyone the setting counts can bear, `lo ≤ T ≤ hi`. `cbfpy/ethics/heating.py` poses it to CBFpy. The cross-check holds every one of the enforcer's heating verdicts, for each protected species and for a room no one has read, to that band, and drives a room toward every setting under CBFpy's safety filter: it reaches the setting exactly when the enforcer allows it, and never leaves the band. From the repository root, with [uv](https://docs.astral.sh/uv/), on Python 3.12 as CI uses:
 
 The test builds and runs `ethical-trace` with cargo, so the Rust prerequisites above apply.
 
@@ -238,7 +242,7 @@ What it catches is bounded by the register. A false claim in words the register 
 ./target/release/ethical-console --store run/store --world run/world --authority scenarios/authority.pub --device run/store/device.pub --sim run/care_home.json
 ```
 
-Then open http://127.0.0.1:8770/. It shows:
+Then open http://127.0.0.1:8770/ (`--port` serves it on another). It shows:
 
 - **The care home:** every room, the garden and the office, with what the AI knows at any step: which places it has read and how recently, who was reported where, each room's lock and temperature, and each resident's record. A slider moves through every step. With `--sim`, what is really there is shown beside it, so a being the AI has never been told about is visible to you and not to it, and any harm the care home records is listed.
 - **The steps:** for each, every candidate the AI put forward, refused ones and replaced forks included, with the reason for each refusal and the declaration beside it, whom each system act affects and how badly, and what the chosen act wrote; and for each read, what the data feeds reported.
