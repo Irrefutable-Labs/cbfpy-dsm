@@ -1,6 +1,6 @@
 # Technical report: DSM ethical autonomy prototype v1.0 (experimental)
 
-**Date:** 2026-11-11. **Repository:** [Irrefutable-Labs/cbfpy-dsm](https://github.com/Irrefutable-Labs/cbfpy-dsm), a fork of CBFpy. **DSM:** `deterministicstatemachine/dsm` at `b6060a334`, a pinned git dependency. **DSM code changed:** none.
+**Date:** 2026-11-11. **Repository:** [Irrefutable-Labs/cbfpy-dsm](https://github.com/Irrefutable-Labs/cbfpy-dsm), a fork of CBFpy. **DSM:** `deterministicstatemachine/dsm`, a pinned git dependency, now at its release v0.1.1-beta.5 (`38500b80a`). This report's runs were made at `b6060a334`; on 2026-12-03 the tests, the CBFpy cross-check, the Lean proofs and the recorded run's replay and audit were run again at v0.1.1-beta.5, with the same results. **DSM code changed:** none.
 
 ## What changed in v1.0
 

@@ -8,8 +8,9 @@ publish.workspace = true
 
 [dependencies]
 ethical-world = { path = "../world" }
-# DSM, used through its public API only, pinned to the commit this was built and verified on.
-dsm = { git = "https://github.com/deterministicstatemachine/dsm", rev = "b6060a3349ead0ccbfd853cd74f1d058e323e2ba" }
+# DSM, used through its public API only, pinned to the commit of its release v0.1.1-beta.5, which this
+# was built and verified on.
+dsm = { git = "https://github.com/deterministicstatemachine/dsm", rev = "38500b80a638b98e83ca273f5657c0d2b588ce60" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 libc = "0.2"
